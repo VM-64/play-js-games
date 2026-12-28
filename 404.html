@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>404 — Page Not Found | play-js-games</title>
   <style>
     :root,[data-theme="slate"]{--bg:#0f172a;--card:#1e293b;--border:#334155;--text:#f8fafc;--muted:#94a3b8;--accent:#2563eb;--cbg:#020617;--ship:#38bdf8;--laser:#22d3ee;--enemy:#f43f5e}
@@ -19,7 +20,7 @@
     p{margin:0 0 .85rem;color:var(--muted);font-size:.92rem}
     .hud{display:flex;justify-content:space-between;font:600 .8rem monospace;margin-bottom:.4rem;color:var(--muted)}
     .hud strong{color:var(--text)}
-    canvas{width:100%;height:260px;display:block;background:var(--cbg);border:1px solid var(--border);border-radius:12px}
+    canvas{width:100%;height:260px;display:block;background:var(--cbg);border:1px solid var(--border);border-radius:12px;touch-action:none}
     .hint{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-top:.6rem;font-size:.8rem;color:var(--muted)}
     kbd{background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:.1rem .35rem;font:600 .74rem monospace;color:var(--text)}
     .footer-link{margin-top:1.1rem;padding-top:1rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap}
@@ -60,31 +61,60 @@
   </main>
 
   <script>
-    // Dynamically construct exact URL so it never breaks
     const SITE_URL = "https://" + "vm-64" + ".github.io/" + "play-js-games/";
     document.getElementById("siteTextLink").href = SITE_URL;
     document.getElementById("siteTextLink").textContent = SITE_URL;
     document.getElementById("siteBtnLink").href = SITE_URL;
 
-    document.getElementById("theme").onchange = e => document.documentElement.dataset.theme = e.target.value;
+    const store = {
+      get(k, d) { try { return localStorage.getItem(k) || d; } catch { return d; } },
+      set(k, v) { try { localStorage.setItem(k, v); } catch {} }
+    };
+
+    const themeSel = document.getElementById("theme");
+    const savedTheme = store.get("404_theme", "slate");
+    document.documentElement.dataset.theme = savedTheme;
+    themeSel.value = savedTheme;
+    themeSel.onchange = e => {
+      document.documentElement.dataset.theme = e.target.value;
+      store.set("404_theme", e.target.value);
+      themeSel.blur();
+    };
+
     const c = document.getElementById("c"), ctx = c.getContext("2d");
     const scEl = document.getElementById("sc"), hiEl = document.getElementById("hi"), hpEl = document.getElementById("hp");
-    let score = 0, best = 0, lives = 3, over = false, last = 0, spawn = 0, cd = 0, lasers = [], enemies = [];
+    let score = 0, best = Number(store.get("404_best", "0")), lives = 3, over = false, last = 0, spawn = 0, cd = 0, lasers = [], enemies = [];
+    hiEl.textContent = best;
+
     const keys = {}, ship = { x: 280, y: 225, r: 12, spd: 280 };
     const stars = Array.from({ length: 38 }, () => ({ x: Math.random() * 560, y: Math.random() * 260, v: 20 + Math.random() * 40 }));
 
-    onkeydown = e => { if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code)) e.preventDefault(); keys[e.code] = true; };
-    onkeyup = e => keys[e.code] = false;
+    function resetGame() {
+      score = 0; lives = 3; over = false; spawn = 0; cd = 0; lasers = []; enemies = [];
+      ship.x = 280; ship.y = 225;
+      scEl.textContent = 0; hpEl.textContent = 3;
+    }
+
+    const rstBtn = document.getElementById("rst");
+    rstBtn.onclick = () => { resetGame(); rstBtn.blur(); };
+
+    window.addEventListener("keydown", e => {
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) e.preventDefault();
+      if (over && (e.code === "KeyR" || e.code === "Enter")) resetGame();
+      keys[e.code] = true;
+    });
+    window.addEventListener("keyup", e => { keys[e.code] = false; });
+
     const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
-    document.getElementById("rst").onclick = () => {
-      score = 0; lives = 3; over = false; lasers = []; enemies = [];
-      ship.x = 280; ship.y = 225; scEl.textContent = 0; hpEl.textContent = 3;
-    };
-
     function loop(t) {
-      const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
-      stars.forEach(s => { s.y += s.v * dt; if (s.y > 260) { s.y = 0; s.x = Math.random() * 560; } });
+      const dt = Math.min(0.05, (t - last) / 1000 || 0);
+      last = t;
+
+      stars.forEach(s => {
+        s.y += s.v * dt;
+        if (s.y > 260) { s.y = 0; s.x = Math.random() * 560; }
+      });
 
       if (!over) {
         let dx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
@@ -94,7 +124,10 @@
         ship.y = Math.max(18, Math.min(242, ship.y + dy * ship.spd * dt));
 
         cd = Math.max(0, cd - dt);
-        if (keys.Space && cd === 0) { lasers.push({ x: ship.x, y: ship.y - 12 }); cd = 0.18; }
+        if (keys.Space && cd === 0) {
+          lasers.push({ x: ship.x, y: ship.y - 12 });
+          cd = 0.18;
+        }
         lasers.forEach(l => l.y -= 480 * dt);
         lasers = lasers.filter(l => l.y > -10);
 
@@ -105,15 +138,24 @@
         }
 
         for (let i = enemies.length - 1; i >= 0; i--) {
-          const e = enemies[i]; e.y += e.v * dt;
+          const e = enemies[i];
+          e.y += e.v * dt;
           const hitL = lasers.findIndex(l => Math.hypot(e.x - l.x, e.y - l.y) < e.r + 4);
           if (hitL > -1) {
-            lasers.splice(hitL, 1); enemies.splice(i, 1);
-            score += 10; best = Math.max(best, score);
-            scEl.textContent = score; hiEl.textContent = best; continue;
+            lasers.splice(hitL, 1);
+            enemies.splice(i, 1);
+            score += 10;
+            if (score > best) {
+              best = score;
+              store.set("404_best", String(best));
+            }
+            scEl.textContent = score;
+            hiEl.textContent = best;
+            continue;
           }
           if (Math.hypot(e.x - ship.x, e.y - ship.y) < e.r + 9 || e.y - e.r > 260) {
-            enemies.splice(i, 1); hpEl.textContent = Math.max(0, --lives);
+            enemies.splice(i, 1);
+            hpEl.textContent = Math.max(0, --lives);
             if (lives <= 0) over = true;
           }
         }
@@ -127,21 +169,36 @@
       lasers.forEach(l => ctx.fillRect(l.x - 2, l.y - 8, 4, 12));
 
       enemies.forEach(e => {
-        ctx.fillStyle = css("--enemy"); ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, 6.28); ctx.fill();
-        ctx.fillStyle = "#fff"; ctx.font = "bold 10px monospace"; ctx.textAlign = "center"; ctx.fillText("404", e.x, e.y + 3);
+        ctx.fillStyle = css("--enemy");
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 10px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("404", e.x, e.y + 3);
       });
 
-      ctx.fillStyle = css("--ship"); ctx.beginPath();
-      ctx.moveTo(ship.x, ship.y - 13); ctx.lineTo(ship.x - 11, ship.y + 12); ctx.lineTo(ship.x, ship.y + 6); ctx.lineTo(ship.x + 11, ship.y + 12);
+      ctx.fillStyle = css("--ship");
+      ctx.beginPath();
+      ctx.moveTo(ship.x, ship.y - 13);
+      ctx.lineTo(ship.x - 11, ship.y + 12);
+      ctx.lineTo(ship.x, ship.y + 6);
+      ctx.lineTo(ship.x + 11, ship.y + 12);
       ctx.fill();
 
       if (over) {
-        ctx.fillStyle = "rgba(2,6,23,.8)"; ctx.fillRect(0, 0, 560, 260);
-        ctx.fillStyle = "#f8fafc"; ctx.font = "bold 18px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText("HULL BREACHED — SCORE: " + score, 280, 125);
-        ctx.fillStyle = "#94a3b8"; ctx.font = "13px sans-serif";
-        ctx.fillText("Click Restart or Launch CS Arcade below", 280, 148);
+        ctx.fillStyle = "rgba(2,6,23,.82)";
+        ctx.fillRect(0, 0, 560, 260);
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 18px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("HULL BREACHED — SCORE: " + score, 280, 122);
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "13px sans-serif";
+        ctx.fillText("Press R / Enter or click Restart below", 280, 146);
       }
+
       requestAnimationFrame(loop);
     }
     requestAnimationFrame(loop);

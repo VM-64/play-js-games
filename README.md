@@ -1,5 +1,4 @@
 # play-js-games
-https://search.google.com/search-console?resource_id=https%3A%2F%2Fvm-64.github.io%2Fplay-js-games%2F
 
 Browser mini-games built with JavaScript.
 

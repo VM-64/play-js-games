@@ -1,1 +1,204 @@
+var currentColor = Color.BLACK;
+var currentSize = 0;
 
+var lastX = -1;
+var lastY = -1;
+
+var statusText;
+var TOP_BAR = 40;
+var TOOLBAR_Y = 415;
+
+function start() {
+    drawTopBar();
+    drawToolbar();
+
+    mouseDownMethod(startDraw);
+    mouseDragMethod(keepDrawing);
+}
+
+function drawTopBar() {
+    var topBox = new Rectangle(getWidth(), TOP_BAR);
+    topBox.setColor(new Color(242, 238, 228));
+    add(topBox);
+
+    statusText = new Text("Tool: None", "11pt Arial");
+    statusText.setPosition(10, 17);
+    add(statusText);
+
+    var helpText = new Text("Click a tool below, then drag to draw.", "9pt Arial");
+    helpText.setPosition(10, 33);
+    helpText.setColor(Color.GRAY);
+    add(helpText);
+
+    var clearBox = new Rectangle(60, 24);
+    clearBox.setPosition(330, 8);
+    clearBox.setColor(Color.WHITE);
+    add(clearBox);
+
+    var clearText = new Text("CLEAR", "9pt Arial");
+    clearText.setPosition(341, 24);
+    add(clearText);
+}
+
+function drawToolbar() {
+    var bar = new Rectangle(getWidth(), getHeight() - TOOLBAR_Y);
+    bar.setPosition(0, TOOLBAR_Y);
+    bar.setColor(new Color(228, 222, 208));
+    add(bar);
+
+    var penLabel = new Text("PEN COLORS", "8pt Arial");
+    penLabel.setPosition(85, TOOLBAR_Y + 15);
+    add(penLabel);
+
+    var eraseLabel = new Text("ERASER", "8pt Arial");
+    eraseLabel.setPosition(308, TOOLBAR_Y + 15);
+    add(eraseLabel);
+
+    // Pen buttons
+    var penBlack = new Rectangle(24, 24);
+    penBlack.setPosition(12, TOOLBAR_Y + 25);
+    penBlack.setColor(Color.BLACK);
+    add(penBlack);
+
+    var penRed = new Rectangle(24, 24);
+    penRed.setPosition(40, TOOLBAR_Y + 25);
+    penRed.setColor(Color.RED);
+    add(penRed);
+
+    var penBlue = new Rectangle(24, 24);
+    penBlue.setPosition(68, TOOLBAR_Y + 25);
+    penBlue.setColor(Color.BLUE);
+    add(penBlue);
+
+    var penGreen = new Rectangle(24, 24);
+    penGreen.setPosition(96, TOOLBAR_Y + 25);
+    penGreen.setColor(Color.GREEN);
+    add(penGreen);
+
+    var penYellow = new Rectangle(24, 24);
+    penYellow.setPosition(124, TOOLBAR_Y + 25);
+    penYellow.setColor(Color.YELLOW);
+    add(penYellow);
+
+    var penOrange = new Rectangle(24, 24);
+    penOrange.setPosition(152, TOOLBAR_Y + 25);
+    penOrange.setColor(Color.ORANGE);
+    add(penOrange);
+
+    var penPurple = new Rectangle(24, 24);
+    penPurple.setPosition(180, TOOLBAR_Y + 25);
+    penPurple.setColor(Color.PURPLE);
+    add(penPurple);
+
+    var penGrey = new Rectangle(24, 24);
+    penGrey.setPosition(208, TOOLBAR_Y + 25);
+    penGrey.setColor(Color.GRAY);
+    add(penGrey);
+
+    // Eraser buttons
+    var eraseSmall = new Rectangle(40, 24);
+    eraseSmall.setPosition(285, TOOLBAR_Y + 25);
+    eraseSmall.setColor(Color.WHITE);
+    add(eraseSmall);
+
+    var eraseSmallText = new Text("S", "8pt Arial");
+    eraseSmallText.setPosition(301, TOOLBAR_Y + 42);
+    add(eraseSmallText);
+
+    var eraseBig = new Rectangle(40, 24);
+    eraseBig.setPosition(335, TOOLBAR_Y + 25);
+    eraseBig.setColor(Color.WHITE);
+    add(eraseBig);
+
+    var eraseBigText = new Text("B", "8pt Arial");
+    eraseBigText.setPosition(351, TOOLBAR_Y + 42);
+    add(eraseBigText);
+}
+
+function checkButtons(x, y) {
+    var btnTop = TOOLBAR_Y + 25;
+    var btnBottom = TOOLBAR_Y + 49;
+
+    if (x >= 330 && x <= 390 && y >= 8 && y <= 32) {
+        clearCanvas();
+    }
+    if (x >= 12 && x <= 36 && y >= btnTop && y <= btnBottom) {
+        setTool("Black Pen", Color.BLACK, 4);
+    }
+    if (x >= 40 && x <= 64 && y >= btnTop && y <= btnBottom) {
+        setTool("Red Pen", Color.RED, 4);
+    }
+    if (x >= 68 && x <= 92 && y >= btnTop && y <= btnBottom) {
+        setTool("Blue Pen", Color.BLUE, 4);
+    }
+    if (x >= 96 && x <= 120 && y >= btnTop && y <= btnBottom) {
+        setTool("Green Pen", Color.GREEN, 4);
+    }
+    if (x >= 124 && x <= 148 && y >= btnTop && y <= btnBottom) {
+        setTool("Yellow Pen", Color.YELLOW, 4);
+    }
+    if (x >= 152 && x <= 176 && y >= btnTop && y <= btnBottom) {
+        setTool("Orange Pen", Color.ORANGE, 4);
+    }
+    if (x >= 180 && x <= 204 && y >= btnTop && y <= btnBottom) {
+        setTool("Purple Pen", Color.PURPLE, 4);
+    }
+    if (x >= 208 && x <= 232 && y >= btnTop && y <= btnBottom) {
+        setTool("Grey Pen", Color.GRAY, 4);
+    }
+    if (x >= 285 && x <= 325 && y >= btnTop && y <= btnBottom) {
+        setTool("Small Eraser", Color.WHITE, 10);
+    }
+    if (x >= 335 && x <= 375 && y >= btnTop && y <= btnBottom) {
+        setTool("Big Eraser", Color.WHITE, 28);
+    }
+}
+
+function setTool(name, color, size) {
+    currentColor = color;
+    currentSize = size;
+    statusText.setText("Tool: " + name);
+}
+
+function clearCanvas() {
+    currentColor = Color.BLACK;
+    currentSize = 0;
+    removeAll();
+    drawTopBar();
+    drawToolbar();
+}
+
+function startDraw(e) {
+    var x = e.getX();
+    var y = e.getY();
+
+    checkButtons(x, y);
+
+    if (y > TOP_BAR + 14 && y < TOOLBAR_Y - 14 && currentSize > 0) {
+        lastX = x;
+        lastY = y;
+    } else {
+        lastX = -1;
+        lastY = -1;
+    }
+}
+
+function keepDrawing(e) {
+    var x = e.getX();
+    var y = e.getY();
+
+    if (y > TOP_BAR + 14 && y < TOOLBAR_Y - 14 && lastX != -1 && currentSize > 0) {
+        var line = new Line(lastX, lastY, x, y);
+        line.setColor(currentColor);
+        line.setLineWidth(currentSize);
+        add(line);
+    }
+
+    if (y > TOP_BAR + 14 && y < TOOLBAR_Y - 14 && currentSize > 0) {
+        lastX = x;
+        lastY = y;
+    } else {
+        lastX = -1;
+        lastY = -1;
+    }
+}

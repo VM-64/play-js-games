@@ -28,7 +28,7 @@ Follow [@vm-64 on GitHub](https://github.com) for future updates.
 Licensed under the [MIT License](LICENSE).
 
 ## Also Included
-* **Shoot The Target** – Angle, power, and wind physics target game.
+* **Aim Trainer** – Angle, power, and wind physics target game.
 
 ## Privacy & School Safety
 * **Zero Data Collection:** No logins, cookies, analytics, or ads. All scores, settings, and progress stay locally on your device.

@@ -1,0 +1,100 @@
+name: Evergreen Google Sitemap
+
+on:
+  push:
+    branches: [main, master]
+    paths-ignore:
+      - 'sitemap.xml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-sitemap
+  cancel-in-progress: false
+
+jobs:
+  update-sitemap:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Generate sitemap.xml
+        run: |
+          python3 - << 'EOF'
+          import os
+          import re
+          import subprocess
+          from urllib.parse import quote
+          from xml.sax.saxutils import escape
+
+          BASE_URL = "https://vm-64.github.io/play-js-games/"
+          EXCLUDE_DIRS = {".git", ".github", "node_modules"}
+          EXCLUDE_FILES = {"404.html"}
+          GSC_VERIFY_RE = re.compile(r"google[0-9a-f]+\.html")
+
+          entries = []
+
+          for root, dirs, files in os.walk("."):
+              dirs[:] = sorted(d for d in dirs if d not in EXCLUDE_DIRS and not d.startswith("."))
+              for filename in sorted(files):
+                  if not filename.endswith(".html"):
+                      continue
+                  if filename in EXCLUDE_FILES or GSC_VERIFY_RE.fullmatch(filename):
+                      continue
+
+                  rel_path = os.path.relpath(os.path.join(root, filename), ".").replace(os.sep, "/")
+
+                  if rel_path == "index.html":
+                      url_path = ""
+                      priority = "1.0"
+                  elif rel_path.endswith("/index.html"):
+                      url_path = rel_path[:-len("index.html")]
+                      priority = "0.8"
+                  else:
+                      url_path = rel_path
+                      priority = "0.8"
+
+                  loc = BASE_URL + quote(url_path, safe="/")
+
+                  lastmod = subprocess.check_output(
+                      ["git", "log", "-1", "--format=%cs", "--", rel_path],
+                      text=True,
+                  ).strip()
+
+                  entries.append((loc, lastmod, priority))
+
+          entries.sort(key=lambda x: (0 if x[0] == BASE_URL else 1, x[0]))
+
+          lines = [
+              '<?xml version="1.0" encoding="UTF-8"?>',
+              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+          ]
+
+          for loc, lastmod, priority in entries:
+              lines.append("  <url>")
+              lines.append(f"    <loc>{escape(loc)}</loc>")
+              if lastmod:
+                  lines.append(f"    <lastmod>{lastmod}</lastmod>")
+              lines.append(f"    <priority>{priority}</priority>")
+              lines.append("  </url>")
+
+          lines.append("</urlset>")
+
+          with open("sitemap.xml", "w", encoding="utf-8") as f:
+              f.write("\n".join(lines) + "\n")
+          EOF
+
+      - name: Commit updated sitemap.xml
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sitemap.xml
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update sitemap.xml"
+            git push
+          fi

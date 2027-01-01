@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://vm-64.github.io/play-js-games/sitemap.xml

@@ -6,6 +6,9 @@
 | .__/|_|\__,_|\__, |              _/ |___/      \__, |\__,_|_| |_| |_|\___||___/
 |_|            |___/              |__/           |___/                           
 ```
+<img width="2515" height="1231" alt="Screenshot 2027-01-01 202439" src="https://github.com/user-attachments/assets/eafcdca1-4967-43a8-be30-81f1c626609c" />
+
+---
 
 # play-js-games
 

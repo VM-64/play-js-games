@@ -8,42 +8,34 @@
 ```
 
 
-👋 Why I Built This
-
-Most browser games that actually load on school laptops are packed with trackers, annoying ads, or broken links. I built play-js-games from scratch in pure HTML, CSS, and modern JavaScript so anyone can play fast, clean mini-games in their browser—while also seeing the real Computer Science algorithms running underneath each game.
-There are no external packages, no backend servers, and no accounts. Everything runs 100% inside your browser.
-
-🎮 Some of The Live Games
-
-Every game is playable right away and connects to a core math or computer science concept:
-1. 🎨 Free Draw — A timed sketching board (15s to 90s rounds) graded by a custom pixel-buffer judge that evaluates coverage, stroke complexity, color variety, 3×3 grid balance, and detail variance.
-2. 🎯 Target Rush — An aim and trajectory challenge built around delta-time physics, wind vectors, and launch angles.
-3. 🔢 Guess The Number — High-low number deduction where optimal play follows binary search (O(log N)).
-4. 🪙 Coin Flip — Streak guessing and probability simulator modeling constant-time random trials (O(1)).
-5. 🔐 Guess The Password — A logic and pattern-cracking puzzle focused on narrowing down search spaces.
-6. 🍪 Cookie Clicker — Classic incremental resource game demonstrating state updates and compounding upgrade curves.
-
-🏆 Arcade Hub & Multiplayer Modes
-
-Beyond single-player runs, the arcade includes a full progression and competition system powered entirely on your device:
-• 🤖 Three AI Bot Levels: Race head-to-head against Casual, Smart, or Pro bots with different decision logic.
-• 🌱 Seeded Races & Daily Challenges: Uses a 32-bit deterministic generator so you and your friends can play the exact same random seed or daily challenge without a server.
-• 🥊 Hot-Seat Brackets: Set up 2-to-8 player local elimination tournaments on one screen using filtered safe handles.
-• 🧾 Verifiable Proof Codes: Generate checksum codes after any run so friends can verify your high score offline.
-• 🪙 Coins, Quests, Streaks & Wrapped: Keep a daily play streak alive for coin multipliers, complete quests, and unlock custom items in the shop.
-• 🎨 Themes, Audio & Controls: Remap keyboard shortcuts anytime, toggle procedural Web Audio synth sound effects, and switch between 5 visual themes (Midnight Slate, Clean Paper Light, Warm Terracotta, Classic Scholar, and clock-based Auto-Adapt).
-
-⚙️ How It Works Under the Hood
-
-• 📊 Live Complexity Profiler: An expandable overlay that monitors real-time frame rates (FPS), Big-O curves, DOM node counts, and session duration while you play.
-• 📚 Distraction-Free Study Mode (?mode=study): Strips away all arcade elements to show a sortable algorithm comparison table and interactive code-to-canvas walkthroughs (Seed Init → State Transition → Heuristic / Bound).
-• 🛡️ Sandboxed Game Wrapper: Isolates standalone HTML5 canvas projects inside a safe iframe that intercepts blocking dialog popups, applies responsive styling (Enhanced or Raw), blocks right-click hijacks, and forwards keystrokes cleanly.
-• 🏫 School Network Rate-Limit Protection: Shared school networks put hundreds of students behind one public IP, quickly hitting the GitHub API limit (60 req/hr). I solved this with 20-minute local caching, 3-second request timeouts, static fallbacks, and a manual ↻ Sync button.
-• 💻 Locked Chromebook Storage Fix: Guest ChromeOS profiles throw a SecurityError the moment JavaScript touches window.localStorage. I wrapped the storage getter itself with an automatic in-memory fallback so nothing crashes on restricted school devices, plus added a live storage byte inspector and quota tester.
-• 🧪 Built-In Self-Test Audit: Inside the printable Architecture Brief, there is a live unit-test runner that checks the page to prove zero external scripts or stylesheets are loaded.
-
-🔒 Privacy, Security & School Safety
-
-This site was built specifically to be safe for authorized study halls, classroom demos, and school-managed Chromebooks:
-• Zero Personal Data: No accounts, logins, cookies, third-party analytics, or ads. Username tools automatically reject emails, student IDs, spaces, and profanity.
-• 100% Device-Local Storage: All coins, quests, scores, and unlocks stay strictly inside your browser, with one-click JSON save export/import and full data reset options.
+Play live: https://vm-64.github.io/play-js-games/
+play-js-games is a fast, ad-free browser arcade packed with games, progression, local multiplayer, and interactive learning tools. The whole site is built from scratch with plain HTML, CSS, and JavaScript. No frameworks, no servers, no logins, and no ads. Everything runs right in your browser.
+Games
+The hub has a growing lineup of built-in games plus support for standalone HTML5 canvas games. Each one is quick to jump into and ties back to a real math or CS idea:
+Free Draw: A timed drawing game (15s to 90s) where a built-in judge grades your sketch based on color, coverage, stroke detail, and balance.
+Target Rush: An aim and trajectory challenge with wind, launch angles, and smooth physics.
+Guess The Number: Classic high-low guessing where the smartest strategy is binary search.
+Coin Flip: A streak and probability game built around random trials.
+Guess The Password: A logic puzzle about cracking patterns and narrowing down guesses.
+Cookie Clicker: An incremental game with upgrades and growing curves.
+Hub and features
+It started as a game page and grew into a full arcade platform, all running offline on your own device:
+AI Bots: Play against three bot levels (Casual, Smart, and Pro) with different play styles.
+Daily Challenges and Seeded Races: Share a seed code with friends so everyone plays the exact same random run, with no server needed.
+Local Tournaments: Set up 2-to-8 player brackets on one screen.
+Score Proof Codes: Generate a quick verification code after a run so friends can check high scores offline.
+Coins, Quests, and Streaks: Earn coins, keep a daily streak going for multipliers, unlock shop items, and check a Wrapped summary of your stats.
+Customization: Remap your keyboard controls, toggle synthesized sound effects, and pick from five visual themes (Midnight Slate, Clean Paper Light, Warm Terracotta, Classic Scholar, and Auto-Adapt).
+Extra tools under the hood
+Study Mode (?mode=study): Switches the site into a clean view comparing how the games work under the hood, with interactive walkthroughs.
+Live Stats Overlay: An optional viewer that tracks FPS, page size, Big-O curves, and play time while you play.
+Sandboxed Game Loader: Keeps standalone canvas games isolated, responsive, and easy to control.
+Smart Storage and Caching: Automatically keeps your progress safe even if a browser restricts storage, plus caches data locally so the site stays fast.
+Built-In Self-Test: Includes a quick checker confirming the site loads zero external scripts or stylesheets.
+Privacy
+The site is designed to stay simple and private:
+No accounts, logins, cookies, analytics, or ads.
+Safe username filtering to keep displays clean and private.
+All progress stays inside your own browser, with one-click JSON save export, import, and full reset options.
+Feedback
+If you play around with the site and find a bug, think of a fun game idea, or want to suggest an improvement, feel free to open an issue in this repo.

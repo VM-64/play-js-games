@@ -13,7 +13,7 @@
 Most browser games that actually load on school laptops are packed with trackers, annoying ads, or broken links. I built play-js-games from scratch in pure HTML, CSS, and modern JavaScript so anyone can play fast, clean mini-games in their browser—while also seeing the real Computer Science algorithms running underneath each game.
 There are no external packages, no backend servers, and no accounts. Everything runs 100% inside your browser.
 
-🎮 All 6 Live Games
+🎮 Some of The Live Games
 
 Every game is playable right away and connects to a core math or computer science concept:
 1. 🎨 Free Draw — A timed sketching board (15s to 90s rounds) graded by a custom pixel-buffer judge that evaluates coverage, stroke complexity, color variety, 3×3 grid balance, and detail variance.
@@ -30,7 +30,7 @@ Beyond single-player runs, the arcade includes a full progression and competitio
 • 🌱 Seeded Races & Daily Challenges: Uses a 32-bit deterministic generator so you and your friends can play the exact same random seed or daily challenge without a server.
 • 🥊 Hot-Seat Brackets: Set up 2-to-8 player local elimination tournaments on one screen using filtered safe handles.
 • 🧾 Verifiable Proof Codes: Generate checksum codes after any run so friends can verify your high score offline.
-• 🪙 Coins, Quests, Streaks & Wrapped: Keep a daily play streak alive for coin multipliers, complete quests, unlock custom accent colors in the shop, watch replay ghosts, earn 3-star ratings, and export shareable PNG or text Arcade Wrapped summary cards.
+• 🪙 Coins, Quests, Streaks & Wrapped: Keep a daily play streak alive for coin multipliers, complete quests, and unlock custom items in the shop.
 • 🎨 Themes, Audio & Controls: Remap keyboard shortcuts anytime, toggle procedural Web Audio synth sound effects, and switch between 5 visual themes (Midnight Slate, Clean Paper Light, Warm Terracotta, Classic Scholar, and clock-based Auto-Adapt).
 
 ⚙️ How It Works Under the Hood
